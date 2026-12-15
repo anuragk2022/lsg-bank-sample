@@ -11,6 +11,7 @@ import {
 import { PromoCard } from '@/components/promo-card'
 import { QuickActions } from '@/components/quick-actions'
 import { AccountCard } from '@/components/account-card'
+import { SpendingCard } from '@/components/spending-card'
 
 const { fmt } = D
 
@@ -24,13 +25,17 @@ export default function OverviewPage() {
   const [acct, setAcct] = useState('chk')
   return (
     <Page id="overview" eyebrow={`Good morning, ${D.user.name.split(' ')[0]}`} title={fmt(total)} subtitle={<><Delta value={4.2} /> this month · total balance across {D.accounts.length} accounts</>}
-      actions={<><button className="btn soft" onClick={() => go('payments')}><Icon name="arrowUp" size={15} />Send money</button><button className="btn glass" onClick={() => go('payments')}><Icon name="arrowDown" size={15} />Request payment</button></>}>
+      actions={<><button className="btn glass" onClick={() => go('payments')}><Icon name="arrowDown" size={15} />Request payment</button><button className="btn soft" onClick={() => go('payments')}><Icon name="arrowUp" size={15} />Send money</button></>}>
 
       {/* 1 · Accounts */}
       <div className="grid acct-row">
-        {D.accounts.filter((a) => a.id !== 'cc').map((a) => (
-          <AccountCard key={a.id} account={a} selected={acct === a.id} onSelect={() => setAcct(a.id)} />
-        ))}
+        <Card title="Accounts" className="acct-panel" action={<button className="link sm" onClick={() => go('accounts')}>View all</button>}>
+          <div className="acct-list">
+            {D.accounts.filter((a) => a.id !== 'cc').map((a) => (
+              <AccountCard key={a.id} account={a} selected={acct === a.id} onSelect={() => setAcct(a.id)} />
+            ))}
+          </div>
+        </Card>
         <PromoCard onLearnMore={() => go('accounts')} />
       </div>
 
@@ -44,9 +49,7 @@ export default function OverviewPage() {
           <LineChart data={range === '1Y' ? D.portfolio.map((p) => ({ ...p, value: p.value + 70000 })) : range === '7D' ? D.balanceTrend.slice(-7) : D.balanceTrend}
             series={[{ key: 'value', color: 'var(--brand-2)' }]} height={220} />
         </Card>
-        <Card title="Spending this month">
-          <CategoryBreakdown limit={4} />
-        </Card>
+        <SpendingCard onEditBudgets={() => go('investments')} />
       </div>
 
       {/* 4 · Activity */}
