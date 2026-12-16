@@ -3,7 +3,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useRouter } from 'next/navigation'
 import * as D from '@/lib/data'
-import { Icon, Card, Delta, Segmented, Progress, Avatar, Sparkline, Donut, Toggle } from '@/components/ui'
+import { Icon, Card, Delta, Segmented, Progress, Avatar, Sparkline, Donut, Toggle, LineChart } from '@/components/ui'
 import {
   Page, Section, HeroStats, Stat, sparkOf, MerchantIcon, TxRow, TxList, BillList, CategoryBreakdown,
   BankCard, Tabs, Modal, Toast, Empty, Bars, Ring, Tips, whole, total,
@@ -13,6 +13,30 @@ import { QuickActions } from '@/components/quick-actions'
 import { AccountCard } from '@/components/account-card'
 
 const { fmt } = D
+
+const netWorthRanges = {
+  '7D': { data: D.balanceTrend.slice(-7), period: 'past week' },
+  '30D': { data: D.balanceTrend, period: 'past month' },
+  '1Y': { data: D.balanceTrendYear, period: 'past year' },
+}
+type NetWorthRange = keyof typeof netWorthRanges
+
+function NetWorthCard() {
+  const [range, setRange] = useState<NetWorthRange>('30D')
+  const { data, period } = netWorthRanges[range]
+  const first = data[0].value, last = data[data.length - 1].value
+  const change = last - first
+  return (
+    <Card title="Net worth" action={<Segmented options={Object.keys(netWorthRanges)} value={range} onChange={(v) => setRange(v as NetWorthRange)} />}>
+      <div className="chart-kpi">
+        <h2 className={`money ${change >= 0 ? 'pos' : 'neg'}`}>{change >= 0 ? '+' : '−'}{fmt(Math.abs(change))}</h2>
+        <Delta value={+((change / first) * 100).toFixed(1)} />
+        <span className="muted">{period}</span>
+      </div>
+      <LineChart data={data} series={[{ key: 'value', color: 'var(--brand)', label: 'Net worth' }]} height={220} />
+    </Card>
+  )
+}
 
 /* =====================================================================
    1. Overview
@@ -38,10 +62,7 @@ export default function OverviewPage() {
 
       {/* 3 · Money at a glance */}
       <div className="grid main-split">
-        <Card title="Net worth" action={<Segmented options={['7D', '30D', '1Y']} value="30D" onChange={() => {}} />}>
-          <div className="chart-kpi"><h2 className="money pos">+{fmt(6048.12)}</h2><Delta value={4.2} /><span className="muted">past month</span></div>
-          <img className="networth-chart" src="/networth-chart.svg" alt="Net worth over the past month" />
-        </Card>
+        <NetWorthCard />
         <Card title="Spending this month">
           <CategoryBreakdown limit={4} />
         </Card>
