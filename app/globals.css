@@ -67,7 +67,7 @@ main { min-width: 0; }
 .legend i { width: 8px; height: 8px; border-radius: 50%; margin-left: 8px; }
 
 .chart { position: relative; }
-.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart svg, .networth-chart { width: 100%; height: auto; display: block; overflow: visible; }
 .grid line, line.grid { stroke: var(--line); stroke-dasharray: 3 4; }
 .axis { fill: #94a3b8; font-size: 11px; }
 .crosshair { stroke: #cbd5e1; stroke-dasharray: 4 4; }
