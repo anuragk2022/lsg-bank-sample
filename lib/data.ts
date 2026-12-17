@@ -32,12 +32,6 @@ export const balanceTrend: Point[] = Array.from({ length: 30 }, (_, i) => ({
   value: Math.round(118000 + i * 620 + Math.sin(i / 3) * 2400 + rnd() * 1800),
 }))
 
-// 12-month net worth trend, ending at the latest daily value
-export const balanceTrendYear: Point[] = months.map((m, i) => ({
-  label: m,
-  value: i === 11 ? balanceTrend[balanceTrend.length - 1].value : Math.round(96000 + i * 2100 + Math.sin(i / 2) * 3200 + rnd() * 2500),
-}))
-
 export const incomeVsSpend = months.map((m, i) => ({
   label: m,
   income: Math.round(9800 + i * 90 + rnd() * 900),
